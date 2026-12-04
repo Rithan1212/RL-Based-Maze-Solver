@@ -47,48 +47,4 @@ MazeMind is a modular Python & Streamlit Reinforcement Learning laboratory for g
     └── TECHNICAL_GUIDE.md              # Formal MDP equations & architectural guide
 ```
 
----
 
-## Installation & Launch Instructions
-
-### 1. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Run Automated Test Suite
-```bash
-pytest -v
-```
-
-### 3. Run End-to-End Headless Verification Pipeline (Optional)
-```bash
-PYTHONPATH=. python3 reports/run_e2e_verification.py
-```
-
-### 4. Launch Interactive Streamlit Application
-```bash
-streamlit run app.py
-```
-
----
-
-## Verified Execution Results (15×15 Braided Maze, Seed 42)
-
-Executed via `reports/run_e2e_verification.py` (800 Q-Learning episodes, $\alpha=0.1, \gamma=0.99, \varepsilon_0=1.0, \text{decay}=0.992, \varepsilon_{\min}=0.05$, `max_steps=392`):
-
-| Method | Success Rate (%) | Mean Reward | All-Ep Mean Steps | Valid Successful Steps | Route Efficiency (%) | Avg Wall Collisions |
-|---|---:|---:|---:|---:|---:|---:|
-| **BFS (Optimal Baseline)** | `100.0%` | `-25.00` | `36.0` | `36.0` | `100.0%` | `0.00` |
-| **Q-Learning (Frozen Greedy)** | `100.0%` | `-25.00` | `36.0` | `36.0` | `100.0%` | `0.00` |
-| **Random Policy (100 eps)** | `4.0%` | `-1168.77` | `388.89` | `314.25` | `11.46%` | `193.88` |
-
-- **Pytest Verification:** `19 passed in 14.10s` (0 failures, 0 warnings).
-
----
-
-## Known Limitations
-
-1. **Maze-Specific Lookup Table (No Zero-Shot Generalization):** Tabular Q-Learning indexes values directly by `(row, col)` coordinates. A trained Q-table encodes a policy **strictly for the single maze wall topology and `(start, goal)` pair on which it was trained**; it does **not** generalize to unseen mazes. MazeMind explicitly fingerprints each maze with a SHA-256 `grid_hash`, resets Q-tables upon new maze generation, and warns users if a saved Q-table is inspected against a mismatched maze layout.
-2. **Tabular Scaling on Very Large Grids:** On large mazes (e.g., $>35\times 35$) with zero braiding and long corridors, $\varepsilon$-greedy exploration requires substantially more episodes and higher `max_steps` budgets for sparse goal rewards to propagate back to the start state.
-3. **Deterministic Transitions:** `MazeEnv` models deterministic movement dynamics; stochastic slip probabilities are intentionally omitted to match the fixed benchmark specification.
